@@ -1,4 +1,3 @@
-
 package tn.esprit.autoloc.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -7,6 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -16,6 +16,7 @@ import tn.esprit.autoloc.entity.Contrat;
 import tn.esprit.autoloc.mapper.ContratMapper;
 import tn.esprit.autoloc.service.IContratService;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -26,8 +27,10 @@ public class ContratController {
     private final IContratService contratService;
     private final ContratMapper contratMapper;
 
-    public ContratController(IContratService contratService,
-                             ContratMapper contratMapper) {
+    public ContratController(
+            IContratService contratService,
+            ContratMapper contratMapper) {
+
         this.contratService = contratService;
         this.contratMapper = contratMapper;
     }
@@ -76,8 +79,9 @@ public class ContratController {
     @ApiResponse(responseCode = "400", description = "Données invalides")
     @ApiResponse(responseCode = "404", description = "Contrat introuvable")
     @PutMapping("/{id}")
-    public ContratDTO modifier(@PathVariable Long id,
-                               @Valid @RequestBody ContratDTO dto) {
+    public ContratDTO modifier(
+            @PathVariable Long id,
+            @Valid @RequestBody ContratDTO dto) {
 
         Contrat contratExistant = contratService.chercherContrat(id)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -88,7 +92,6 @@ public class ContratController {
         Contrat contrat = contratMapper.toEntity(dto);
         contrat.setIdContrat(id);
 
-        // Préserver les paiements existants lors de la modification.
         contrat.setPaiements(contratExistant.getPaiements());
 
         return contratMapper.toDTO(
@@ -104,5 +107,34 @@ public class ContratController {
     public void supprimer(@PathVariable Long id) {
 
         contratService.supprimerContrat(id);
+    }
+
+    // Atelier 7 - Affectation Contrat à Réservation
+
+    @Operation(summary = "Affecter un contrat à une réservation")
+    @ApiResponse(responseCode = "200", description = "Affectation réussie")
+    @ApiResponse(responseCode = "400", description = "Dates invalides")
+    @ApiResponse(responseCode = "404", description = "Contrat ou réservation introuvable")
+    @ApiResponse(responseCode = "409", description = "Conflit d'affectation")
+    @PutMapping("/affecter-reservation")
+    public ContratDTO affecterContratAReservation(
+
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate dateSignature,
+
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate dateDebut,
+
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate dateFin) {
+
+        return contratService.affecterContratAReservation(
+                dateSignature,
+                dateDebut,
+                dateFin
+        );
     }
 }

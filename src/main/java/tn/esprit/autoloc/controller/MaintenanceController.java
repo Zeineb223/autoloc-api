@@ -1,4 +1,3 @@
-
 package tn.esprit.autoloc.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import tn.esprit.autoloc.dto.MaintenanceDTO;
+import tn.esprit.autoloc.dto.VehiculeDTO;
 import tn.esprit.autoloc.entity.Maintenance;
 import tn.esprit.autoloc.mapper.MaintenanceMapper;
 import tn.esprit.autoloc.service.IMaintenanceService;
@@ -26,8 +26,10 @@ public class MaintenanceController {
     private final IMaintenanceService maintenanceService;
     private final MaintenanceMapper maintenanceMapper;
 
-    public MaintenanceController(IMaintenanceService maintenanceService,
-                                 MaintenanceMapper maintenanceMapper) {
+    public MaintenanceController(
+            IMaintenanceService maintenanceService,
+            MaintenanceMapper maintenanceMapper) {
+
         this.maintenanceService = maintenanceService;
         this.maintenanceMapper = maintenanceMapper;
     }
@@ -76,8 +78,9 @@ public class MaintenanceController {
     @ApiResponse(responseCode = "400", description = "Données invalides")
     @ApiResponse(responseCode = "404", description = "Maintenance introuvable")
     @PutMapping("/{id}")
-    public MaintenanceDTO modifier(@PathVariable Long id,
-                                   @Valid @RequestBody MaintenanceDTO dto) {
+    public MaintenanceDTO modifier(
+            @PathVariable Long id,
+            @Valid @RequestBody MaintenanceDTO dto) {
 
         if (maintenanceService.chercherMaintenance(id).isEmpty()) {
             throw new ResponseStatusException(
@@ -102,5 +105,22 @@ public class MaintenanceController {
     public void supprimer(@PathVariable Long id) {
 
         maintenanceService.supprimerMaintenance(id);
+    }
+
+    // Atelier 7 - Affectation Maintenance à Véhicule
+
+    @Operation(summary = "Affecter une maintenance à un véhicule")
+    @ApiResponse(responseCode = "200", description = "Affectation réussie")
+    @ApiResponse(responseCode = "404", description = "Maintenance ou véhicule introuvable")
+    @ApiResponse(responseCode = "409", description = "Plusieurs résultats trouvés")
+    @PutMapping("/affecter-vehicule")
+    public VehiculeDTO affecterMaintenanceAvehicule(
+            @RequestParam String description,
+            @RequestParam String immatriculation) {
+
+        return maintenanceService.affecterMaintenanceAvehicule(
+                description,
+                immatriculation
+        );
     }
 }

@@ -1,4 +1,3 @@
-
 package tn.esprit.autoloc.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -37,6 +36,7 @@ public class VehiculeController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public VehiculeDTO ajouter(@Valid @RequestBody VehiculeDTO dto) {
+
         return vehiculeMapper.toDTO(
                 vehiculeService.enregistrerVehicule(
                         vehiculeMapper.toEntity(dto)
@@ -48,6 +48,7 @@ public class VehiculeController {
     @ApiResponse(responseCode = "200", description = "Liste des véhicules")
     @GetMapping
     public List<VehiculeDTO> afficherTous() {
+
         return vehiculeService.afficherVehicules()
                 .stream()
                 .map(vehiculeMapper::toDTO)
@@ -59,6 +60,7 @@ public class VehiculeController {
     @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
     @GetMapping("/{id}")
     public VehiculeDTO chercher(@PathVariable Long id) {
+
         return vehiculeService.chercherVehicule(id)
                 .map(vehiculeMapper::toDTO)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -74,6 +76,7 @@ public class VehiculeController {
     @PutMapping("/{id}")
     public VehiculeDTO modifier(@PathVariable Long id,
                                 @Valid @RequestBody VehiculeDTO dto) {
+
         return vehiculeMapper.toDTO(
                 vehiculeService.modifierVehicule(
                         id,
@@ -88,6 +91,23 @@ public class VehiculeController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void supprimer(@PathVariable Long id) {
+
         vehiculeService.supprimerVehicule(id);
+    }
+
+    // Atelier 7 - Affectation véhicule à équipement
+
+    @Operation(summary = "Affecter un véhicule à un équipement")
+    @ApiResponse(responseCode = "200", description = "Affectation réussie")
+    @ApiResponse(responseCode = "404", description = "Véhicule ou équipement introuvable")
+    @PutMapping("/{idVehicule}/equipements/{idEquipement}")
+    public VehiculeDTO affecterVehiculeAEquipement(
+            @PathVariable Long idVehicule,
+            @PathVariable Long idEquipement) {
+
+        return vehiculeService.affecterVehiculeAEquipement(
+                idVehicule,
+                idEquipement
+        );
     }
 }

@@ -1,4 +1,3 @@
-
 package tn.esprit.autoloc.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,6 +11,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import tn.esprit.autoloc.dto.ReservationDTO;
+import tn.esprit.autoloc.dto.ReservationResponseDTO;
+import tn.esprit.autoloc.dto.ReservationWithContratRequestDTO;
+
 import tn.esprit.autoloc.mapper.ReservationMapper;
 import tn.esprit.autoloc.service.IReservationService;
 
@@ -25,8 +27,10 @@ public class ReservationController {
     private final IReservationService reservationService;
     private final ReservationMapper reservationMapper;
 
-    public ReservationController(IReservationService reservationService,
-                                 ReservationMapper reservationMapper) {
+    public ReservationController(
+            IReservationService reservationService,
+            ReservationMapper reservationMapper) {
+
         this.reservationService = reservationService;
         this.reservationMapper = reservationMapper;
     }
@@ -36,7 +40,8 @@ public class ReservationController {
     @ApiResponse(responseCode = "400", description = "Données invalides")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ReservationDTO ajouter(@Valid @RequestBody ReservationDTO dto) {
+    public ReservationDTO ajouter(
+            @Valid @RequestBody ReservationDTO dto) {
 
         return reservationMapper.toDTO(
                 reservationService.enregistrerReservation(
@@ -75,10 +80,12 @@ public class ReservationController {
     @ApiResponse(responseCode = "400", description = "Données invalides")
     @ApiResponse(responseCode = "404", description = "Réservation introuvable")
     @PutMapping("/{id}")
-    public ReservationDTO modifier(@PathVariable Long id,
-                                   @Valid @RequestBody ReservationDTO dto) {
+    public ReservationDTO modifier(
+            @PathVariable Long id,
+            @Valid @RequestBody ReservationDTO dto) {
 
         if (reservationService.chercherReservation(id).isEmpty()) {
+
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
                     "Réservation introuvable avec ID : " + id
@@ -86,6 +93,7 @@ public class ReservationController {
         }
 
         var reservation = reservationMapper.toEntity(dto);
+
         reservation.setIdReservation(id);
 
         return reservationMapper.toDTO(
@@ -101,5 +109,39 @@ public class ReservationController {
     public void supprimer(@PathVariable Long id) {
 
         reservationService.supprimerReservation(id);
+    }
+
+    // Atelier 7 - Affectation 1
+
+    @Operation(summary = "Affecter une réservation à un client")
+    @ApiResponse(responseCode = "200", description = "Affectation réussie")
+    @ApiResponse(responseCode = "404", description = "Client ou réservation introuvable")
+    @PutMapping("/{idReservation}/affecter-client")
+    public ReservationResponseDTO affecterReservationAClient(
+            @PathVariable Long idReservation,
+            @RequestParam String nom,
+            @RequestParam String prenom) {
+
+        return reservationService.affecterReservationAClient(
+                idReservation,
+                nom,
+                prenom
+        );
+    }
+
+    // Atelier 7 - Affectation 5
+
+    @Operation(summary = "Créer une réservation avec son contrat associé")
+    @ApiResponse(responseCode = "201", description = "Réservation et contrat créés")
+    @ApiResponse(responseCode = "400", description = "Données invalides")
+    @ApiResponse(responseCode = "404", description = "Client ou véhicule introuvable")
+    @PostMapping("/avec-contrat")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReservationResponseDTO creerReservationEtContratAssocie(
+            @Valid @RequestBody ReservationWithContratRequestDTO requestDTO) {
+
+        return reservationService.creerReservationEtContratAssocie(
+                requestDTO
+        );
     }
 }
