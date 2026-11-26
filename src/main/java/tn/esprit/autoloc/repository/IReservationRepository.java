@@ -1,16 +1,19 @@
 package tn.esprit.autoloc.repository;
 
-import org.springframework.data.jpa.repository.JpaRepository;
 import tn.esprit.autoloc.entity.Reservation;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.List;
 
-public interface IReservationRepository extends JpaRepository<Reservation, Long> {
+@Repository
+public interface IReservationRepository
+        extends JpaRepository<Reservation, Long> {
+
 
     List<Reservation> findByDateDebutAndDateFin(
-            LocalDate dateDebut,
-            LocalDate dateFin
-    );
+            LocalDate dateDebut, LocalDate dateFin);
 
+    List<Reservation> findByDateFinBefore(LocalDate date);
 }
