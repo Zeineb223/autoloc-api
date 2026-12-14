@@ -1,10 +1,10 @@
-
 package tn.esprit.autoloc.mapper;
 
 import org.springframework.stereotype.Component;
 
 import tn.esprit.autoloc.dto.VehiculeDTO;
 import tn.esprit.autoloc.entity.Vehicule;
+import tn.esprit.autoloc.entity.Agence;
 
 @Component
 public class VehiculeMapper {
@@ -25,6 +25,12 @@ public class VehiculeMapper {
         dto.setTarifJournalier(vehicule.getTarifJournalier());
         dto.setStatut(vehicule.getStatut());
 
+        if (vehicule.getAgence() != null) {
+            dto.setIdAgence(
+                    vehicule.getAgence().getIdAgence()
+            );
+        }
+
         return dto;
     }
 
@@ -43,6 +49,14 @@ public class VehiculeMapper {
         vehicule.setCategorie(dto.getCategorie());
         vehicule.setTarifJournalier(dto.getTarifJournalier());
         vehicule.setStatut(dto.getStatut());
+
+        if (dto.getIdAgence() != null) {
+
+            Agence agence = new Agence();
+            agence.setIdAgence(dto.getIdAgence());
+
+            vehicule.setAgence(agence);
+        }
 
         return vehicule;
     }

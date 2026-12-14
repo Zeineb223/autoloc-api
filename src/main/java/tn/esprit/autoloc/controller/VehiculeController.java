@@ -6,14 +6,17 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import tn.esprit.autoloc.dto.VehiculeDTO;
+import tn.esprit.autoloc.enums.CategorieVehicule;
 import tn.esprit.autoloc.mapper.VehiculeMapper;
 import tn.esprit.autoloc.service.IVehiculeService;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -108,6 +111,34 @@ public class VehiculeController {
         return vehiculeService.affecterVehiculeAEquipement(
                 idVehicule,
                 idEquipement
+        );
+    }
+
+    // Atelier 9 - JPQL 1
+
+    @Operation(summary = "Rechercher les véhicules disponibles par ville, catégorie et période")
+    @ApiResponse(responseCode = "200", description = "Liste des véhicules disponibles")
+    @ApiResponse(responseCode = "400", description = "Paramètres invalides")
+    @GetMapping("/disponibles")
+    public List<VehiculeDTO> rechercherVehiculesDisponibles(
+
+            @RequestParam String ville,
+
+            @RequestParam CategorieVehicule categorie,
+
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate dateDebut,
+
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate dateFin) {
+
+        return vehiculeService.rechercherVehiculesDisponibles(
+                ville,
+                categorie,
+                dateDebut,
+                dateFin
         );
     }
 }

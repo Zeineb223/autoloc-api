@@ -15,6 +15,7 @@ import tn.esprit.autoloc.repository.IContratRepository;
 import tn.esprit.autoloc.repository.IReservationRepository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -159,5 +160,47 @@ public class ContratServiceImpl implements IContratService {
                 contratRepository.save(contrat);
 
         return contratMapper.toDTO(contratEnregistre);
+    }
+
+    // Atelier 9 - Keyword 1
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDTO> rechercherContratsParClient(
+            String nom, String prenom) {
+
+        return contratRepository
+                .findByReservationClientNomAndReservationClientPrenom(
+                        nom, prenom)
+                .stream()
+                .map(contratMapper::toDTO)
+                .toList();
+    }
+
+    // Atelier 9 - JPQL 3
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDTO> rechercherContratsAEcheance(
+            int heures) {
+
+        if (heures <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Le nombre d'heures doit être positif"
+            );
+        }
+
+        LocalDateTime maintenant = LocalDateTime.now();
+
+        LocalDate debut = maintenant.toLocalDate();
+
+        LocalDate limite = maintenant
+                .plusHours(heures)
+                .toLocalDate();
+
+        return contratRepository
+                .rechercherContratsAEcheance(debut, limite)
+                .stream()
+                .map(contratMapper::toDTO)
+                .toList();
     }
 }

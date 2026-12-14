@@ -1,4 +1,3 @@
-
 package tn.esprit.autoloc.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,9 +11,11 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import tn.esprit.autoloc.dto.AgenceDTO;
+import tn.esprit.autoloc.dto.ChiffreAffairesAgenceDTO;
 import tn.esprit.autoloc.mapper.AgenceMapper;
 import tn.esprit.autoloc.service.IAgenceService;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -37,6 +38,7 @@ public class AgenceController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AgenceDTO ajouter(@Valid @RequestBody AgenceDTO dto) {
+
         return agenceMapper.toDTO(
                 agenceService.enregistrerAgence(
                         agenceMapper.toEntity(dto)
@@ -48,6 +50,7 @@ public class AgenceController {
     @ApiResponse(responseCode = "200", description = "Liste des agences")
     @GetMapping
     public List<AgenceDTO> afficherTous() {
+
         return agenceService.afficherAgences()
                 .stream()
                 .map(agenceMapper::toDTO)
@@ -59,6 +62,7 @@ public class AgenceController {
     @ApiResponse(responseCode = "404", description = "Agence introuvable")
     @GetMapping("/{id}")
     public AgenceDTO chercher(@PathVariable Long id) {
+
         return agenceService.chercherAgence(id)
                 .map(agenceMapper::toDTO)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -96,6 +100,31 @@ public class AgenceController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void supprimer(@PathVariable Long id) {
+
         agenceService.supprimerAgence(id);
+    }
+
+    // Atelier 9 - Keyword 3
+
+    @Operation(summary = "Rechercher les agences ayant un contrat supérieur à un montant")
+    @ApiResponse(responseCode = "200", description = "Liste des agences")
+    @GetMapping("/par-montant")
+    public List<AgenceDTO> rechercherAgencesParMontant(
+            @RequestParam BigDecimal montant) {
+
+        return agenceService.rechercherAgencesParMontant(
+                montant
+        );
+    }
+
+    // Atelier 9 - JPQL 2
+
+    @Operation(summary = "Calculer le chiffre d'affaires par agence")
+    @ApiResponse(responseCode = "200", description = "Chiffre d'affaires des agences")
+    @GetMapping("/chiffre-affaires")
+    public List<ChiffreAffairesAgenceDTO>
+    calculerChiffreAffairesParAgence() {
+
+        return agenceService.calculerChiffreAffairesParAgence();
     }
 }

@@ -18,6 +18,7 @@ import tn.esprit.autoloc.repository.IReservationRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 import tn.esprit.autoloc.repository.IContratRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -161,6 +162,35 @@ public class ReservationServiceImpl implements IReservationService {
         // 7. Retourner le DTO
 
         return convertirEnResponseDTO(reservationEnregistree);
+    }
+
+    // Atelier 9 - Keyword 2
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponseDTO> rechercherReservations(
+            Long idClient,
+            Long idVehicule,
+            LocalDate debut,
+            LocalDate fin) {
+
+        if (fin.isBefore(debut)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Les dates de recherche sont invalides"
+            );
+        }
+
+        return reservationRepository
+                .findByClientIdClientAndVehiculeIdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+                        idClient,
+                        idVehicule,
+                        debut,
+                        fin
+                )
+                .stream()
+                .map(this::convertirEnResponseDTO)
+                .toList();
     }
 
     // Méthode commune de conversion vers le DTO

@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -17,6 +18,7 @@ import tn.esprit.autoloc.dto.ReservationWithContratRequestDTO;
 import tn.esprit.autoloc.mapper.ReservationMapper;
 import tn.esprit.autoloc.service.IReservationService;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -142,6 +144,34 @@ public class ReservationController {
 
         return reservationService.creerReservationEtContratAssocie(
                 requestDTO
+        );
+    }
+
+    // Atelier 9 - Keyword 2
+
+    @Operation(summary = "Rechercher les réservations d'un client pour un véhicule entre deux dates")
+    @ApiResponse(responseCode = "200", description = "Liste des réservations")
+    @ApiResponse(responseCode = "400", description = "Dates invalides")
+    @GetMapping("/recherche")
+    public List<ReservationResponseDTO> rechercherReservations(
+
+            @RequestParam Long idClient,
+
+            @RequestParam Long idVehicule,
+
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate debut,
+
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate fin) {
+
+        return reservationService.rechercherReservations(
+                idClient,
+                idVehicule,
+                debut,
+                fin
         );
     }
 }

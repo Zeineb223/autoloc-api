@@ -1,4 +1,3 @@
-
 package tn.esprit.autoloc.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import tn.esprit.autoloc.dto.ClientDTO;
+import tn.esprit.autoloc.dto.TopClientDTO;
 import tn.esprit.autoloc.entity.Client;
 import tn.esprit.autoloc.mapper.ClientMapper;
 import tn.esprit.autoloc.service.IClientService;
@@ -33,6 +33,7 @@ public class ClientController {
     }
 
     // POST : Ajouter un client
+
     @Operation(summary = "Ajouter un nouveau client")
     @ApiResponse(responseCode = "201", description = "Client créé")
     @ApiResponse(responseCode = "400", description = "Données invalides")
@@ -49,6 +50,7 @@ public class ClientController {
     }
 
     // GET : Afficher tous les clients
+
     @Operation(summary = "Afficher tous les clients")
     @ApiResponse(responseCode = "200", description = "Liste des clients")
     @GetMapping
@@ -61,6 +63,7 @@ public class ClientController {
     }
 
     // GET : Chercher un client par ID
+
     @Operation(summary = "Rechercher un client par identifiant")
     @ApiResponse(responseCode = "200", description = "Client trouvé")
     @ApiResponse(responseCode = "404", description = "Client introuvable")
@@ -77,6 +80,7 @@ public class ClientController {
     }
 
     // PUT : Modifier un client
+
     @Operation(summary = "Modifier un client")
     @ApiResponse(responseCode = "200", description = "Client modifié")
     @ApiResponse(responseCode = "400", description = "Données invalides")
@@ -95,6 +99,7 @@ public class ClientController {
     }
 
     // DELETE : Supprimer un client
+
     @Operation(summary = "Supprimer un client")
     @ApiResponse(responseCode = "204", description = "Client supprimé")
     @ApiResponse(responseCode = "404", description = "Client introuvable")
@@ -103,5 +108,15 @@ public class ClientController {
     public void supprimer(@PathVariable Long id) {
 
         clientService.supprimerClient(id);
+    }
+
+    // Atelier 9 - JPQL 4
+
+    @Operation(summary = "Afficher les 5 clients ayant le plus de réservations")
+    @ApiResponse(responseCode = "200", description = "Top 5 des clients")
+    @GetMapping("/top5")
+    public List<TopClientDTO> rechercherTop5Clients() {
+
+        return clientService.rechercherTop5Clients();
     }
 }

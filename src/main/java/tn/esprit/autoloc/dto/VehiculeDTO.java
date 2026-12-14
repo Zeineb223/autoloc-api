@@ -1,4 +1,3 @@
-
 package tn.esprit.autoloc.dto;
 
 import jakarta.validation.constraints.DecimalMin;
@@ -42,4 +41,6 @@ public class VehiculeDTO {
 
     @NotNull(message = "Le statut est obligatoire")
     private StatutVehicule statut;
+
+    private Long idAgence;
 }

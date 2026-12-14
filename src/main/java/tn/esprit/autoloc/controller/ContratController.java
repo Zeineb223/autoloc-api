@@ -137,4 +137,33 @@ public class ContratController {
                 dateFin
         );
     }
+
+    // Atelier 9 - Keyword 1
+
+    @Operation(summary = "Rechercher les contrats d'un client par nom et prénom")
+    @ApiResponse(responseCode = "200", description = "Liste des contrats du client")
+    @GetMapping("/par-client")
+    public List<ContratDTO> rechercherContratsParClient(
+            @RequestParam String nom,
+            @RequestParam String prenom) {
+
+        return contratService.rechercherContratsParClient(
+                nom,
+                prenom
+        );
+    }
+
+    // Atelier 9 - JPQL 3
+
+    @Operation(summary = "Rechercher les contrats arrivant à échéance sous N heures")
+    @ApiResponse(responseCode = "200", description = "Liste des contrats à échéance")
+    @ApiResponse(responseCode = "400", description = "Nombre d'heures invalide")
+    @GetMapping("/echeance")
+    public List<ContratDTO> rechercherContratsAEcheance(
+            @RequestParam int heures) {
+
+        return contratService.rechercherContratsAEcheance(
+                heures
+        );
+    }
 }

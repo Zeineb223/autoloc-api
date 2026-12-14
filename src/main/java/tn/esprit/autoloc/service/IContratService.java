@@ -17,9 +17,18 @@ public interface IContratService {
 
     void supprimerContrat(Long id);
 
+    // Atelier 7
     ContratDTO affecterContratAReservation(
             LocalDate dateSignature,
             LocalDate dateDebut,
             LocalDate dateFin
     );
+
+    // Atelier 9 - Keyword 1
+    List<ContratDTO> rechercherContratsParClient(
+            String nom, String prenom);
+
+    // Atelier 9 - JPQL 3
+    List<ContratDTO> rechercherContratsAEcheance(
+            int heures);
 }

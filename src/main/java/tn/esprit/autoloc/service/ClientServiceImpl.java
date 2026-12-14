@@ -1,8 +1,11 @@
-
 package tn.esprit.autoloc.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.PageRequest;
+
 import tn.esprit.autoloc.entity.Client;
+import tn.esprit.autoloc.dto.TopClientDTO;
 import tn.esprit.autoloc.repository.IClientRepository;
 
 import java.util.List;
@@ -34,8 +37,10 @@ public class ClientServiceImpl implements IClientService {
 
     @Override
     public Client modifierClient(Long id, Client client) {
+
         Client existant = clientRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Client introuvable"));
+                .orElseThrow(() -> new RuntimeException(
+                        "Client introuvable"));
 
         existant.setNom(client.getNom());
         existant.setPrenom(client.getPrenom());
@@ -50,5 +55,23 @@ public class ClientServiceImpl implements IClientService {
     @Override
     public void supprimerClient(Long id) {
         clientRepository.deleteById(id);
+    }
+
+    // Atelier 9 - JPQL 4
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TopClientDTO> rechercherTop5Clients() {
+
+        return clientRepository
+                .rechercherTopClients(PageRequest.of(0, 5))
+                .stream()
+                .map(resultat -> new TopClientDTO(
+                        (Long) resultat[0],
+                        (String) resultat[1],
+                        (String) resultat[2],
+                        (Long) resultat[3]
+                ))
+                .toList();
     }
 }
